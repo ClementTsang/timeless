@@ -1,6 +1,6 @@
 [package]
 name = "timeless"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ClementTsang/timeless"
@@ -40,3 +40,6 @@ missing_crate_level_docs = "deny"
 todo = "deny"
 unimplemented = "deny"
 missing_safety_doc = "deny"
+
+[lints.cargo]
+unused_dependencies = "warn"

@@ -197,51 +197,44 @@ impl<D> ChunkedData<D> {
     /// If `index` goes past the number of elements, this function will return
     /// an error containing the stored index in the [`ChunkedData`].
     pub fn prune(&mut self, index: usize) -> Result<(), usize> {
-        if self.next_index == 0 || self.next_index - 1 < index || self.chunks.is_empty() {
+        if self.next_index == 0 || self.next_index - 1 < index {
             return Err(self.next_index);
         }
 
-        self.next_index -= index + 1;
+        let removed = index + 1;
+        let was_active = self.is_active;
 
-        let dc_index = match self.chunks.binary_search_by(|c| c.start_offset.cmp(&index)) {
-            Ok(result) => result,
-            Err(result) => {
-                if result > 0 {
-                    result - 1
-                } else {
-                    // Nothing to prune. We still need to change the offsets though.
-                    for chunk in &mut self.chunks {
-                        chunk.start_offset -= index + 1;
-                    }
+        self.next_index -= removed;
 
-                    return Ok(());
+        self.chunks.retain_mut(|chunk| {
+            let end_offset = chunk.start_offset.saturating_add(chunk.data.len());
+
+            if end_offset <= index {
+                return false;
+            }
+
+            if chunk.start_offset <= index {
+                let to_remove = index - chunk.start_offset + 1;
+
+                if to_remove >= chunk.data.len() {
+                    return false;
                 }
+
+                chunk.data.drain(..to_remove);
+                chunk.start_offset = 0;
+            } else {
+                chunk.start_offset -= removed;
             }
-        };
 
-        // SAFETY: This index must be valid since it was returned from the binary search.
-        let curr = unsafe { self.chunks.get_unchecked_mut(dc_index) };
-        let to_remove = index - curr.start_offset + 1;
+            true
+        });
 
-        if to_remove <= curr.data.len() {
-            curr.data.drain(..to_remove);
-            curr.start_offset = 0;
-
-            // Remove all previous chunks.
-            self.chunks.drain(0..dc_index);
-
-            // Update offsets for all following chunks.
-            for chunk in self.chunks.iter_mut().skip(1) {
-                chunk.start_offset -= to_remove;
-            }
-        } else {
-            // Drain this chunk too.
-            self.chunks.drain(0..=dc_index);
-
-            for chunk in &mut self.chunks {
-                chunk.start_offset -= to_remove;
-            }
-        }
+        self.is_active = was_active
+            && self.next_index > 0
+            && self
+                .chunks
+                .last()
+                .is_some_and(|chunk| chunk.start_offset + chunk.data.len() == self.next_index);
 
         Ok(())
     }
@@ -413,6 +406,50 @@ mod tests {
         data.try_push(None);
 
         assert!(data.prune(10).is_ok());
+    }
+
+    #[test]
+    fn chunked_prune_across_missing_samples() {
+        let mut data: ChunkedData<u64> = ChunkedData::default();
+        data.try_push(None);
+        data.try_push(Some(50));
+        data.try_push(None);
+        data.try_push(Some(75));
+
+        assert!(data.prune(1).is_ok());
+        assert_eq!(
+            data.iter_with_index()
+                .map(|(i, v)| (i, *v))
+                .collect::<Vec<_>>(),
+            vec![(1, 75)]
+        );
+    }
+
+    #[test]
+    fn chunked_prune_history_with_only_missing_samples() {
+        let mut data: ChunkedData<u64> = ChunkedData::default();
+        data.try_push(None);
+        data.try_push(None);
+        data.try_push(None);
+
+        assert!(data.prune(1).is_ok());
+        assert_eq!(data.length(), 1);
+        assert!(data.no_elements());
+        assert!(!data.is_active);
+        assert!(data.chunks.is_empty());
+    }
+
+    #[test]
+    fn chunked_prune_consumed_chunk_updates_active_state() {
+        let mut data: ChunkedData<u64> = ChunkedData::default();
+        data.try_push(Some(1));
+
+        assert!(data.prune(0).is_ok());
+        assert!(data.chunks.is_empty());
+        assert!(!data.is_active);
+
+        data.try_push(Some(2));
+        assert!(data.is_active);
     }
 
     #[test]
