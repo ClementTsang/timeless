@@ -59,6 +59,8 @@ impl OffsetTimeList {
     /// and returns the new index.
     pub fn prune(&mut self, max_age: Duration) -> Option<usize> {
         if let Some(current_time) = self.current_time {
+            // FIXME: There's a bug here around how this sorts, since binary search wants increasing and
+            // this is decreasing... fix this in the future!
             let checkpoint_index = match self.checkpoints.binary_search_by(|(instant, _)| {
                 println!(
                     "current time duration since: {:?}",

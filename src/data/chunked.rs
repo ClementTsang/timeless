@@ -26,7 +26,12 @@ impl<T, I: Iterator<Item = T>> Iterator for ChunkedDataIter<I> {
     type Item = T;
 
     fn next(&mut self) -> Option<Self::Item> {
-        self.iter.next()
+        let item = self.iter.next();
+        if item.is_some() {
+            self.size -= 1;
+        }
+
+        item
     }
 
     fn size_hint(&self) -> (usize, Option<usize>) {
@@ -38,7 +43,12 @@ impl<T, I: Iterator<Item = T>> ExactSizeIterator for ChunkedDataIter<I> {}
 
 impl<T, I: Iterator<Item = T> + DoubleEndedIterator> DoubleEndedIterator for ChunkedDataIter<I> {
     fn next_back(&mut self) -> Option<Self::Item> {
-        self.iter.next_back()
+        let item = self.iter.next_back();
+        if item.is_some() {
+            self.size -= 1;
+        }
+
+        item
     }
 }
 
@@ -515,6 +525,25 @@ mod tests {
                 .rev()
                 .collect::<Vec<_>>(),
         );
+    }
+
+    #[test]
+    fn iterator_len_tracks_remaining_items() {
+        let mut data = ChunkedData::default();
+        data.push(1);
+        data.push(2);
+        data.push(3);
+
+        let mut iter = data.iter();
+        assert_eq!(iter.len(), 3);
+        assert_eq!(iter.next(), Some(&1));
+        assert_eq!(iter.len(), 2);
+        assert_eq!(iter.next_back(), Some(&3));
+        assert_eq!(iter.len(), 1);
+        assert_eq!(iter.next(), Some(&2));
+        assert_eq!(iter.len(), 0);
+        assert_eq!(iter.next(), None);
+        assert_eq!(iter.len(), 0);
     }
 
     #[track_caller]

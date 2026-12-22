@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file. The format 
 
 Versioning for this project is based on [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v0.1.2 - 2026-12-22
+
+### Bug Fix
+
+- Fix incorrect size hints being returned by `ChunkedDataIter`.
+
 ## v0.1.1 - 2026-12-22
 
 ### Bug Fix
