@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file. The format 
 
 Versioning for this project is based on [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v0.1.1 - 2026-12-22
+
+### Bug Fix
+
+- Fix a bug around `prune` causing it to incorrectly shift chunks when there were empty values.
+
 ## v0.1.0 - 2026-08-02
 
 Version bump to fix a bit of doc wording + move it to first minor version.
