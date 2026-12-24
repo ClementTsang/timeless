@@ -181,6 +181,7 @@ impl<D> ChunkedData<D> {
     }
 
     /// Manually mark that a break is needed in the chunk.
+    #[inline]
     pub fn insert_break(&mut self) {
         // "Seal" the latest chunk.
         self.is_active = false;
@@ -193,11 +194,15 @@ impl<D> ChunkedData<D> {
             Some(item) => {
                 self.push(item);
             }
-            None => {
-                self.insert_break();
-                self.next_index += 1;
-            }
+            None => self.skip(),
         }
+    }
+
+    /// Specifically mark that there is no element here, and to skip it, while still
+    /// inserting a break if needed and incrementing the index.
+    pub fn skip(&mut self) {
+        self.insert_break();
+        self.next_index += 1;
     }
 
     /// Remove all elements up to (and including) `index`, including "skipped"
