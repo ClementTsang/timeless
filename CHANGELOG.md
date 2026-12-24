@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file. The format 
 
 Versioning for this project is based on [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v0.1.3 - 2026-12-23
+
+### Feature
+
+- Add `skip` method as a wrapper around `try_push(None)` for the chunked API.
+
 ## v0.1.2 - 2026-12-22
 
 ### Bug Fix

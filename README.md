@@ -19,7 +19,7 @@
 You can use this by adding `timeless` to your `Cargo.toml`:
 
 ```toml
-timeless = "0.1.2"
+timeless = "0.1.3"
 ```
 
 ## Licensing
