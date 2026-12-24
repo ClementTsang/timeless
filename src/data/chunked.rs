@@ -198,11 +198,20 @@ impl<D> ChunkedData<D> {
         }
     }
 
-    /// Specifically mark that there is no element here, and to skip it, while still
-    /// inserting a break if needed and incrementing the index.
+    /// Specifically mark that there is no element here, and to skip it.
+    ///
+    /// This will insert a break if needed and increment the index.
     pub fn skip(&mut self) {
         self.insert_break();
         self.next_index += 1;
+    }
+
+    /// Specifically mark that there is no element `n` times and skip each one.
+    ///
+    /// This will insert a break if needed and increment the index.
+    pub fn skip_n(&mut self, n: usize) {
+        self.insert_break();
+        self.next_index += n;
     }
 
     /// Remove all elements up to (and including) `index`, including "skipped"
@@ -600,9 +609,7 @@ mod tests {
         data.push(1);
         data.push(2);
         data.push(3);
-        data.try_push(None);
-        data.skip();
-        data.skip();
+        data.skip_n(3);
         data.push(7);
         data.push(8);
         data.push(9);
