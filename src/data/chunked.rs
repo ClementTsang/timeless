@@ -601,8 +601,8 @@ mod tests {
         data.push(2);
         data.push(3);
         data.try_push(None);
-        data.try_push(None);
-        data.try_push(None);
+        data.skip();
+        data.skip();
         data.push(7);
         data.push(8);
         data.push(9);
